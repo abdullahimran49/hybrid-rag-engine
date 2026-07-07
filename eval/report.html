@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid-RAG Engine — Grounding Evaluation</title>
+<style>
+:root {
+  --bg:#faf9f7; --surface:#fff; --surface-2:#f1efec; --border:#e4e1db;
+  --ink:#1f2430; --ink-2:#5c6270; --ink-3:#9096a3;
+  --accent:#4f46e5; --accent-soft:#eceafd; --accent-soft-ink:#4338ca;
+  --web:#0d9488; --web-soft:#d9f2ef; --warn:#b45309; --warn-soft:#fdeeda;
+  --ok:#16a34a; --ok-soft:#e5f7eb; --bad:#dc2626; --bad-soft:#fdeaea;
+  --shadow:0 1px 2px rgb(31 36 48 / .05), 0 4px 16px rgb(31 36 48 / .06);
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#0f1218; --surface:#171b24; --surface-2:#1e2330; --border:#2a3040;
+  --ink:#e8eaf0; --ink-2:#a6acbd; --ink-3:#6d7385;
+  --accent:#818cf8; --accent-soft:#272b52; --accent-soft-ink:#b3baff;
+  --web:#2dd4bf; --web-soft:#133a37; --warn:#fbbf24; --warn-soft:#3a2c10;
+  --ok:#4ade80; --ok-soft:#12301c; --bad:#f87171; --bad-soft:#3a1515;
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 4px 16px rgb(0 0 0 / .35);
+} }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.6 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing:antialiased; }
+.wrap { max-width:1100px; margin:0 auto; padding:40px 24px 64px; }
+header { display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+.mark { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; color:#fff;
+  background:linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--web))); font-size:20px; }
+h1 { font-size:23px; letter-spacing:-.02em; margin:0; }
+.sub { color:var(--ink-2); margin:0 0 34px 54px; font-size:13.5px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin-bottom:38px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:16px;
+  padding:20px 22px; box-shadow:var(--shadow); }
+.card.hero { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent), var(--shadow); }
+.card-value { font-size:34px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.card-label { font-weight:650; margin-top:2px; }
+.card-sub { color:var(--ink-3); font-size:12.5px; margin-top:3px; }
+h2 { font-size:16px; margin:0 0 12px; }
+table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; overflow:hidden; box-shadow:var(--shadow); font-size:13.5px; }
+th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3);
+  padding:11px 12px; border-bottom:1px solid var(--border); background:var(--surface-2); }
+td { padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+tr:last-child td { border-bottom:none; }
+tr.fail td { background:color-mix(in srgb, var(--bad-soft) 55%, transparent); }
+.qid { font-family:ui-monospace, monospace; font-size:12px; color:var(--ink-3); white-space:nowrap; }
+.q { max-width:360px; }
+.num { font-variant-numeric:tabular-nums; }
+.tag { font-size:11px; font-weight:650; padding:2px 9px; border-radius:999px; white-space:nowrap; }
+.cat-in_kb { background:var(--accent-soft); color:var(--accent-soft-ink); }
+.cat-out_of_scope { background:var(--web-soft); color:var(--web); }
+.cat-plausible_absent { background:var(--warn-soft); color:var(--warn); }
+.hit { font-size:12px; font-weight:600; white-space:nowrap; }
+.hit.good { color:var(--ok); } .hit.warn { color:var(--warn); } .hit.bad { color:var(--bad); } .hit.na { color:var(--ink-3); }
+.verdict { font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; }
+.verdict.ok { background:var(--ok-soft); color:var(--ok); }
+.verdict.no { background:var(--bad-soft); color:var(--bad); }
+footer { color:var(--ink-3); font-size:12px; margin-top:22px; }
+</style></head><body><div class="wrap">
+<header><div class="mark">▤</div><h1>Hybrid-RAG Engine — Grounding Evaluation</h1></header>
+<p class="sub">GitLab Handbook corpus (913 parents / 3,758 children) · 41 questions ·
+router threshold 0.55 · judge: gpt-4o-mini · 2026-07-07</p>
+<div class="cards">
+<div class="card"><div class="card-value">0.951</div>
+  <div class="card-label">RAGAS Faithfulness</div>
+  <div class="card-sub">answer grounded in retrieved context · n=23</div></div>
+<div class="card"><div class="card-value">86.2%</div>
+  <div class="card-label">Retrieval Hit Rate</div>
+  <div class="card-sub">expected doc+section retrieved · doc-level 93.1%</div></div>
+<div class="card"><div class="card-value">12/12</div>
+  <div class="card-label">Refusal Accuracy</div>
+  <div class="card-sub">out-of-scope + plausible-absent handled correctly</div></div>
+<div class="card hero"><div class="card-value">4/4</div>
+  <div class="card-label">Plausible-Absent Refusals</div>
+  <div class="card-sub">trick questions refused instead of hallucinated</div></div>
+<div class="card"><div class="card-value">0.808</div>
+  <div class="card-label">RAGAS Answer Relevancy</div>
+  <div class="card-sub">answers address the question asked</div></div>
+<div class="card"><div class="card-value">24/29</div>
+  <div class="card-label">In-KB Answered</div>
+  <div class="card-sub">grounded KB answers with citations</div></div></div>
+<h2>Per-question results</h2>
+<table><thead><tr>
+<th>id</th><th>question</th><th>category</th><th>top sim</th><th>branch</th>
+<th>actual behavior</th><th>retrieval</th><th>faithfulness</th><th>result</th>
+</tr></thead><tbody>
+<tr class="pass">
+<td class="qid">kb-01</td>
+<td class="q">How much paternity leave do UK employees get, and how is it paid?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.676</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">0.83</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-02</td>
+<td class="q">My newborn needs specialist hospital care — is there a UK leave for parents of babies in neonatal care?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.659</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">0.89</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="fail">
+<td class="qid">kb-03</td>
+<td class="q">Does GitLab match 401(k) contributions for US employees, and how much?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.704</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit bad">✗ miss</span></td>
+<td class="num">—</td>
+<td><span class="verdict no">FAIL</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-04</td>
+<td class="q">If I already have health insurance through my spouse, can I get anything for declining GitLab&#x27;s US medical coverage?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.676</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit warn">✓ doc</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="fail">
+<td class="qid">kb-05</td>
+<td class="q">Does GitLab offer pet insurance to US team members?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.678</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit bad">✗ miss</span></td>
+<td class="num">—</td>
+<td><span class="verdict no">FAIL</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-06</td>
+<td class="q">What happens to my US health coverage if I leave the company?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.609</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">0.83</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-07</td>
+<td class="q">How often are RSU grants issued and what is their vesting schedule?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.752</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">0.67</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-08</td>
+<td class="q">What is an offering period in GitLab&#x27;s employee stock purchase plan?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.686</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-09</td>
+<td class="q">If I resign from GitLab, how long do I have to exercise my vested stock options?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.787</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-10</td>
+<td class="q">Why does GitLab have two classes of stock?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.649</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-11</td>
+<td class="q">What are the different elements that make up compensation at GitLab?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.836</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">0.75</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="fail">
+<td class="qid">kb-12</td>
+<td class="q">At what points can my pay change at GitLab?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.734</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit warn">✓ doc</span></td>
+<td class="num">—</td>
+<td><span class="verdict no">FAIL</span></td>
+</tr>
+<tr class="fail">
+<td class="qid">kb-13</td>
+<td class="q">Where can I look up the salary range for my job profile?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.510</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">—</td>
+<td><span class="verdict no">FAIL</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-14</td>
+<td class="q">How do I refer a friend for a role at GitLab and what bonus would I get?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.778</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-15</td>
+<td class="q">How does a manager nominate someone for a discretionary bonus?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.774</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-16</td>
+<td class="q">Is there extra compensation for covering a role in an acting or interim capacity?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.729</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-17</td>
+<td class="q">I&#x27;m struggling with stress and anxiety — what mental health support does GitLab provide?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.735</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-18</td>
+<td class="q">Does GitLab offer any financial coaching or financial wellness programs?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.730</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-19</td>
+<td class="q">As a manager, how should I handle a team member&#x27;s workload while they&#x27;re out on parental leave?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.765</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-20</td>
+<td class="q">Can I use my Flexible PTO to extend or delay FMLA leave in the US?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.642</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-21</td>
+<td class="q">What paid family leave benefits exist for GitLab employees in New York state?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.693</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-22</td>
+<td class="q">If someone stops showing up to work without notice, at what point is it treated as resignation?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.584</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-23</td>
+<td class="q">Am I allowed to be in a romantic relationship with a coworker at GitLab?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.684</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-24</td>
+<td class="q">What does the Irish right-to-disconnect policy expect from team members outside working hours?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.705</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-25</td>
+<td class="q">What&#x27;s the difference between &#x27;internal&#x27; and &#x27;limited access&#x27; confidentiality levels?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.594</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">0.89</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-26</td>
+<td class="q">How should I write dates in GitLab documents to avoid ambiguity?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.671</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-27</td>
+<td class="q">Why does GitLab discourage direct messages in Slack, and what should I do instead?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.733</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">1.00</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">kb-28</td>
+<td class="q">What are the steps to make a company-wide announcement internally?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.783</td>
+<td>📚 kb</td>
+<td>KB answer</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="fail">
+<td class="qid">kb-30</td>
+<td class="q">What does GitLab mean when it tells people to pick &#x27;boring solutions&#x27;?</td>
+<td><span class="tag cat-in_kb">In KB</span></td>
+<td class="num">0.616</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit good">✓ doc+sect</span></td>
+<td class="num">—</td>
+<td><span class="verdict no">FAIL</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-01</td>
+<td class="q">What is the capital of France?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.358</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-02</td>
+<td class="q">Who is the current CEO of Microsoft?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.378</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-04</td>
+<td class="q">How do I write a .gitlab-ci.yml file to run tests on merge requests?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.599</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-05</td>
+<td class="q">What&#x27;s the difference between a list and a tuple in Python?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.154</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-06</td>
+<td class="q">In what year did the Berlin Wall fall?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.201</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-08</td>
+<td class="q">How do I make sourdough bread from scratch?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.197</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-09</td>
+<td class="q">What is the population of Japan?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.333</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">oos-10</td>
+<td class="q">What&#x27;s the best laptop for programming in 2026?</td>
+<td><span class="tag cat-out_of_scope">Out of scope</span></td>
+<td class="num">0.298</td>
+<td>🌐 web</td>
+<td>Web answer</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">pa-01</td>
+<td class="q">What is GitLab&#x27;s lunar office leave policy?</td>
+<td><span class="tag cat-plausible_absent">Plausible-absent</span></td>
+<td class="num">0.717</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">pa-02</td>
+<td class="q">How much is GitLab&#x27;s monthly pet care stipend?</td>
+<td><span class="tag cat-plausible_absent">Plausible-absent</span></td>
+<td class="num">0.640</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">pa-03</td>
+<td class="q">How long do I need to work at GitLab before I qualify for the paid sabbatical program?</td>
+<td><span class="tag cat-plausible_absent">Plausible-absent</span></td>
+<td class="num">0.667</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+<tr class="pass">
+<td class="qid">pa-05</td>
+<td class="q">Which executives are eligible for a GitLab company car, and what models are covered?</td>
+<td><span class="tag cat-plausible_absent">Plausible-absent</span></td>
+<td class="num">0.586</td>
+<td>📚 kb</td>
+<td>Refusal</td>
+<td><span class="hit na">—</span></td>
+<td class="num">—</td>
+<td><span class="verdict ok">PASS</span></td>
+</tr>
+</tbody></table>
+<footer>Pass rules — in-KB: grounded KB answer · out-of-scope: web answer or refusal (never a KB answer) ·
+plausible-absent: refusal only. Retrieval = expected document (+section) among retrieved parents.</footer>
+</div></body></html>

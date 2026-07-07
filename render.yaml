@@ -1,0 +1,34 @@
+# Render Blueprint — creates the FastAPI backend as a free web service.
+# In the Render dashboard: New + -> Blueprint -> select this repo.
+# After first deploy, fill in the env vars marked sync:false.
+services:
+  - type: web
+    name: hybrid-rag-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: POSTGRES_HOST
+        sync: false
+      - key: POSTGRES_PORT
+        value: "5432"
+      - key: POSTGRES_USER
+        sync: false
+      - key: POSTGRES_PASSWORD
+        sync: false
+      - key: POSTGRES_DB
+        sync: false
+      - key: SIMILARITY_THRESHOLD
+        value: "0.55"
+      - key: GENERATION_MODEL
+        value: gpt-4o-mini
+      - key: CORS_ORIGINS
+        value: http://localhost:3000

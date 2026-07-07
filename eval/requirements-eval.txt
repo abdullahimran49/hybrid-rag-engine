@@ -1,0 +1,13 @@
+# Eval harness env (.venv-eval, Python 3.11 — ragas's compiled dep
+# scikit-network has no cp314 Windows wheel). The harness talks to the live
+# API over HTTP, so it doesn't share the app venv.
+#
+# ragas 0.4.3 imports langchain_community.chat_models.vertexai, which was
+# removed in langchain-community 0.4 — hence the <0.4/<1 pins below.
+ragas==0.4.3
+langchain-community==0.3.31
+langchain-core==0.3.86
+langchain==0.3.27
+langchain-openai==0.3.35
+requests==2.32.5
+python-dotenv==1.2.2

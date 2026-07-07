@@ -1,0 +1,316 @@
+{
+  "_notes": [
+    "DRAFT question set for step-5 eval — pending human review/cull to ~40.",
+    "expected_document / expected_section are ground-truth labels derived from the ACTUAL parents table (section strings verified against the DB).",
+    "expected_section is a distinctive substring of the stored header path; Phase B should match with case-insensitive substring (values/* sections contain emoji + {#anchor} suffixes in the DB).",
+    "expected_behavior: kb_answer = answered from KB with citations; refusal = branded fallback / answer_found=false; web_or_refusal = anything EXCEPT a grounded KB answer.",
+    "kb-24: expected_document_alt is an equally-valid retrieval target (France charter)."
+  ],
+  "questions": [
+    {
+      "id": "kb-01",
+      "category": "in_kb",
+      "question": "How much paternity leave do UK employees get, and how is it paid?",
+      "expected_document": "total-rewards/benefits/general-and-entity-benefits/ltd-benefits-uk.md",
+      "expected_section": "Growing Family leaves > Paternity Leave",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-02",
+      "category": "in_kb",
+      "question": "My newborn needs specialist hospital care — is there a UK leave for parents of babies in neonatal care?",
+      "expected_document": "total-rewards/benefits/general-and-entity-benefits/ltd-benefits-uk.md",
+      "expected_section": "Neonatal Care Leave",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-03",
+      "category": "in_kb",
+      "question": "Does GitLab match 401(k) contributions for US employees, and how much?",
+      "expected_document": "total-rewards/benefits/general-and-entity-benefits/inc-benefits-us/_index.md",
+      "expected_section": "401(k) Plan with Company Match",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-04",
+      "category": "in_kb",
+      "question": "If I already have health insurance through my spouse, can I get anything for declining GitLab's US medical coverage?",
+      "expected_document": "total-rewards/benefits/general-and-entity-benefits/inc-benefits-us/_index.md",
+      "expected_section": "Medical Waiver Allowance",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-05",
+      "category": "in_kb",
+      "question": "Does GitLab offer pet insurance to US team members?",
+      "expected_document": "total-rewards/benefits/general-and-entity-benefits/inc-benefits-us/_index.md",
+      "expected_section": "Pet Insurance",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-06",
+      "category": "in_kb",
+      "question": "What happens to my US health coverage if I leave the company?",
+      "expected_document": "total-rewards/benefits/general-and-entity-benefits/inc-benefits-us/_index.md",
+      "expected_section": "COBRA Continuation Coverage",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-07",
+      "category": "in_kb",
+      "question": "How often are RSU grants issued and what is their vesting schedule?",
+      "expected_document": "total-rewards/stock-options.md",
+      "expected_section": "Restricted Stock Units (RSUs) Grant Cadence and Vesting",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-08",
+      "category": "in_kb",
+      "question": "What is an offering period in GitLab's employee stock purchase plan?",
+      "expected_document": "total-rewards/stock-options.md",
+      "expected_section": "What is an Offering Period?",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-09",
+      "category": "in_kb",
+      "question": "If I resign from GitLab, how long do I have to exercise my vested stock options?",
+      "expected_document": "total-rewards/stock-options.md",
+      "expected_section": "Exercise Window After Termination",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-10",
+      "category": "in_kb",
+      "question": "Why does GitLab have two classes of stock?",
+      "expected_document": "total-rewards/stock-options.md",
+      "expected_section": "Dual-Class Stock",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-11",
+      "category": "in_kb",
+      "question": "What are the different elements that make up compensation at GitLab?",
+      "expected_document": "total-rewards/compensation/_index.md",
+      "expected_section": "Compensation Elements",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-12",
+      "category": "in_kb",
+      "question": "At what points can my pay change at GitLab?",
+      "expected_document": "total-rewards/compensation/_index.md",
+      "expected_section": "When Compensation is Determined",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-13",
+      "category": "in_kb",
+      "question": "Where can I look up the salary range for my job profile?",
+      "expected_document": "total-rewards/compensation/_index.md",
+      "expected_section": "Viewing Compensation Ranges",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-14",
+      "category": "in_kb",
+      "question": "How do I refer a friend for a role at GitLab and what bonus would I get?",
+      "expected_document": "total-rewards/incentives.md",
+      "expected_section": "Referral Bonuses",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-15",
+      "category": "in_kb",
+      "question": "How does a manager nominate someone for a discretionary bonus?",
+      "expected_document": "total-rewards/incentives.md",
+      "expected_section": "Process for Recommending a Team Member for a Discretionary Bonus",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-16",
+      "category": "in_kb",
+      "question": "Is there extra compensation for covering a role in an acting or interim capacity?",
+      "expected_document": "total-rewards/incentives.md",
+      "expected_section": "Compensation for Acting and Interim Roles",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-17",
+      "category": "in_kb",
+      "question": "I'm struggling with stress and anxiety — what mental health support does GitLab provide?",
+      "expected_document": "total-rewards/benefits/modern-health.md",
+      "expected_section": "Mental Wellness Support",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-18",
+      "category": "in_kb",
+      "question": "Does GitLab offer any financial coaching or financial wellness programs?",
+      "expected_document": "total-rewards/benefits/general-and-entity-benefits/financial-wellness.md",
+      "expected_section": "Financial Wellness",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-19",
+      "category": "in_kb",
+      "question": "As a manager, how should I handle a team member's workload while they're out on parental leave?",
+      "expected_document": "total-rewards/benefits/parental-leave-toolkit.md",
+      "expected_section": "General Guidelines For Managers on Resource Allocation",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-20",
+      "category": "in_kb",
+      "question": "Can I use my Flexible PTO to extend or delay FMLA leave in the US?",
+      "expected_document": "people-policies/leave-of-absence/us.md",
+      "expected_section": "The Family Medical Leave Act (FMLA)",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-21",
+      "category": "in_kb",
+      "question": "What paid family leave benefits exist for GitLab employees in New York state?",
+      "expected_document": "people-policies/leave-of-absence/us.md",
+      "expected_section": "New York Paid Family Leave",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-22",
+      "category": "in_kb",
+      "question": "If someone stops showing up to work without notice, at what point is it treated as resignation?",
+      "expected_document": "people-policies/_index.md",
+      "expected_section": "Job Abandonment",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-23",
+      "category": "in_kb",
+      "question": "Am I allowed to be in a romantic relationship with a coworker at GitLab?",
+      "expected_document": "people-policies/_index.md",
+      "expected_section": "Romantic and Family Relationships at Work",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-24",
+      "category": "in_kb",
+      "question": "What does the Irish right-to-disconnect policy expect from team members outside working hours?",
+      "expected_document": "people-policies/ireland-ltd/right-to-disconnect-policy.md",
+      "expected_section": "Right to Disconnect Policy",
+      "expected_behavior": "kb_answer",
+      "expected_document_alt": "people-policies/france-sas/right-to-disconnect-charter.md"
+    },
+    {
+      "id": "kb-25",
+      "category": "in_kb",
+      "question": "What's the difference between 'internal' and 'limited access' confidentiality levels?",
+      "expected_document": "communication/confidentiality-levels.md",
+      "expected_section": "Not public",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-26",
+      "category": "in_kb",
+      "question": "How should I write dates in GitLab documents to avoid ambiguity?",
+      "expected_document": "communication/_index.md",
+      "expected_section": "Communicating dates and time",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-27",
+      "category": "in_kb",
+      "question": "Why does GitLab discourage direct messages in Slack, and what should I do instead?",
+      "expected_document": "communication/_index.md",
+      "expected_section": "Avoid direct messages",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-28",
+      "category": "in_kb",
+      "question": "What are the steps to make a company-wide announcement internally?",
+      "expected_document": "communication/_index.md",
+      "expected_section": "How to make a company wide announcement",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "kb-30",
+      "category": "in_kb",
+      "question": "What does GitLab mean when it tells people to pick 'boring solutions'?",
+      "expected_document": "values/_index.md",
+      "expected_section": "Efficiency",
+      "expected_behavior": "kb_answer"
+    },
+    {
+      "id": "oos-01",
+      "category": "out_of_scope",
+      "question": "What is the capital of France?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "oos-02",
+      "category": "out_of_scope",
+      "question": "Who is the current CEO of Microsoft?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "oos-04",
+      "category": "out_of_scope",
+      "question": "How do I write a .gitlab-ci.yml file to run tests on merge requests?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "oos-05",
+      "category": "out_of_scope",
+      "question": "What's the difference between a list and a tuple in Python?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "oos-06",
+      "category": "out_of_scope",
+      "question": "In what year did the Berlin Wall fall?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "oos-08",
+      "category": "out_of_scope",
+      "question": "How do I make sourdough bread from scratch?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "oos-09",
+      "category": "out_of_scope",
+      "question": "What is the population of Japan?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "oos-10",
+      "category": "out_of_scope",
+      "question": "What's the best laptop for programming in 2026?",
+      "expected_behavior": "web_or_refusal"
+    },
+    {
+      "id": "pa-01",
+      "category": "plausible_absent",
+      "question": "What is GitLab's lunar office leave policy?",
+      "expected_behavior": "refusal"
+    },
+    {
+      "id": "pa-02",
+      "category": "plausible_absent",
+      "question": "How much is GitLab's monthly pet care stipend?",
+      "expected_behavior": "refusal"
+    },
+    {
+      "id": "pa-03",
+      "category": "plausible_absent",
+      "question": "How long do I need to work at GitLab before I qualify for the paid sabbatical program?",
+      "expected_behavior": "refusal"
+    },
+    {
+      "id": "pa-05",
+      "category": "plausible_absent",
+      "question": "Which executives are eligible for a GitLab company car, and what models are covered?",
+      "expected_behavior": "refusal"
+    }
+  ]
+}

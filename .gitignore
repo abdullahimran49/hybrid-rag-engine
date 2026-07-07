@@ -1,0 +1,6 @@
+.env
+.venv/
+.venv-eval/
+__pycache__/
+docs/handbook/
+pipout*.txt
