@@ -1,9 +1,20 @@
 # Hybrid-RAG Engine
 
+### ▶ [Live demo — handbook-assistant.vercel.app](https://handbook-assistant.vercel.app)
+
 Internal knowledge assistant over the [GitLab Handbook](https://handbook.gitlab.com):
 answers strictly from the handbook with exact citations, falls back to Tavily web
 search when the KB doesn't cover a question, and refuses when nothing grounded is
 available.
+
+> **Note:** the demo runs on free tiers that sleep when idle — the first request
+> after a nap takes ~30–50s to wake (the header status dot shows "Offline" until
+> then). Give it a moment on first load.
+
+| | |
+|---|---|
+| 🖥️ **Live demo** | https://handbook-assistant.vercel.app |
+| ⚙️ **Backend API** | https://abdxrep-hybrid-rag-api.hf.space/api/health |
 
 **Hero feature — parent-child chunking:** documents are header-split into large
 *parent* chunks (semantically coherent sections, fed to the LLM) and each parent is
@@ -11,8 +22,13 @@ sub-split into small *child* chunks (~400 chars, embedded with
 `text-embedding-3-small`). Search happens on children for precision; generation
 happens on parents for coverage.
 
-Stack (across all build steps): FastAPI · LangGraph · PostgreSQL + pgvector ·
-OpenAI embeddings · Chainlit · Tavily · RAGAS.
+**Measured quality (RAGAS + custom eval over 41 questions):** 0.95 faithfulness,
+100% refusal accuracy on hallucination-trap questions, 93% retrieval hit rate.
+See [Evaluation](#evaluation-step-5).
+
+**Stack:** Next.js (UI) · FastAPI + SSE streaming · LangGraph (router) ·
+PostgreSQL + pgvector · OpenAI embeddings · Tavily (web fallback) · RAGAS (eval).
+Deployed free on Vercel · Hugging Face Spaces · Neon.
 
 ## Repo layout
 
