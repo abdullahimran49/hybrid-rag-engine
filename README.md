@@ -16,6 +16,10 @@ available.
 | 🖥️ **Live demo** | https://handbook-assistant.vercel.app |
 | ⚙️ **Backend API** | https://abdxrep-hybrid-rag-api.hf.space/api/health |
 
+![Answer with citations and source drawer](docs/screenshots/03-source-drawer.png)
+
+*Every claim carries a clickable citation; opening one reveals the exact source document, section path, and chunk id — the answer is fully traceable to the handbook.*
+
 **Hero feature — parent-child chunking:** documents are header-split into large
 *parent* chunks (semantically coherent sections, fed to the LLM) and each parent is
 sub-split into small *child* chunks (~400 chars, embedded with
@@ -29,6 +33,12 @@ See [Evaluation](#evaluation-step-5).
 **Stack:** Next.js (UI) · FastAPI + SSE streaming · LangGraph (router) ·
 PostgreSQL + pgvector · OpenAI embeddings · Tavily (web fallback) · RAGAS (eval).
 Deployed free on Vercel · Hugging Face Spaces · Neon.
+
+## Screenshots
+
+| Empty state | Grounded answer + citations |
+|---|---|
+| ![Empty state](docs/screenshots/01-empty-state.png) | ![Answer with citations](docs/screenshots/02-answer-citations.png) |
 
 ## Repo layout
 
