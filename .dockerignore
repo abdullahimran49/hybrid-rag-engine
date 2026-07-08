@@ -1,0 +1,11 @@
+web/
+.venv/
+.venv-eval/
+docs/
+eval/
+scripts/
+chat/
+__pycache__/
+.git/
+.env
+*.md
